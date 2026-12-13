@@ -1,0 +1,25 @@
+# Registry handoff
+
+Base commit: 26772dc60a21c2ca976a0181dd03fbc5cc18484e. Implementation commit: 0b0f67c717807ccdf74220f9ca9e01c78869b0a0. Candidate version proposed: 0.26.12.2; no publishing. Resolve the final exact SHA from the PR head.
+
+R01 canonical ID, R02 typed official metadata, R03 immutable indexed catalog, R04 static endpoint hints and migration sketch, R05 expanded console checks/documentation. Public API and migration: ../API/Registry.md.
+
+## Provenance
+
+Repository trees, project files and release lists inspected on 2026-12-13 via GitHub. All default branches master. Source/release evidence, not installed software:
+- LavHub: src/LavHub/LavHub.csproj (Windows x64, assembly Laveyana.LavHub); LICENSE (noncommercial); README; no releases or confirmed standalone icon.
+- LavPulse: samples/LavPulse/LavPulse.App.props, LavPulse.csproj and LavPulse.Android.csproj (Windows, Android, iOS, MacCatalyst; Android/Apple application ID com.laveyana.lavpulse.mixer is distinct from logical ID); LICENSE (noncommercial); release v1.26.11.03 contains Windows x64, Android and experimental Apple assets; appicon_mark.png exists.
+- LavOSC: src/LavOSC/LavOSC.csproj and Directory.Build.props (Windows x64, assembly Laveyana.LavOSC); LICENSE MIT; lavosc.ico exists; no releases returned.
+- Maui.UI: src/Laveyana.Maui.UI/Laveyana.Maui.UI.csproj and Directory.Build.props, MIT, release list returned v1.26.12.9 (not a claim about latest NuGet package).
+- Security: src/Laveyana.Security/Laveyana.Security.csproj and Directory.Build.props, LICENSE.txt MIT, release list returned v1.2610.0-alpha.3. Existing does not imply security audit approval.
+- Registry, Contracts, Authorization, IPC: respective project files declare package IDs and MIT; latter three kept Planned pending implementation. Registry Existing denotes source implementation candidate, not publication.
+- LavTime repository lookup returned 404; omitted rather than inventing metadata. Agent planned in LavHub.
+- README paths confirmed by repository trees. Raw icon paths also agree with LavHub/src/LavHub/AppIcons.cs. Branch links may change; no live downloads were performed. Library platform metadata left empty pending package/platform matrix verification. No confirmed Windows package IDs for unpackaged apps. NuGet.org listing was not independently verified.
+
+## Integration contract
+
+Canonical logical ID string, maximum 128, exact ordinal comparison, default invalid. JSON string, not a CLR object; adapters use TryParse and Value. Existing official IDs unchanged. All sorting now ordinal; consumers must not rely on previous declaration order. Default ToString now empty instead of throwing, Value still throws. No dependencies beyond net10.0. No trust, process identity, installed versions, runtime capabilities, commands, permissions, or transport ownership. Proposed endpoint names are hints only; no binding or naming negotiation claimed.
+
+## Verification
+
+Expanded dependency-free checks cover invalid/default IDs, equality, string and dictionary JSON round trips, unique IDs, nested-first access, immutable snapshots, lookup/filter, planned status, safe links, duplicate/override rejection and concurrent reads. Existing CI builds, runs checks and packs on Windows/Linux. Local SDK absent and container has no GitHub DNS access; build, runtime checks and pack NOT RUN locally. CI results must be inspected before merge. Cross-library integration and process-level tests belong to integration barrier; not run here. No NuGet publish or master merge.

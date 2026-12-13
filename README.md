@@ -2,17 +2,30 @@
 
 English | [Русский](README.ru.md)
 
-Typed component identifiers and a static catalog of the Laveyana ecosystem.
+Typed logical IDs and an offline, immutable component catalog for Laveyana applications and libraries. No MAUI, network access or other Laveyana dependencies.
 
-## Status
+## Usage
 
-Initial scaffold, not production-ready. No MAUI, network services or other Laveyana packages required. Cross-library dependencies will be added after API agreement. Build and execution of checks are not yet verified.
+```csharp
+using Laveyana.Registry;
 
-Immutable component IDs, component kinds, repository metadata, and a read-only catalog. IDs describe logical components, not authenticated processes or operating-system package IDs.
+var app = Registry.Applications.LavPulse;
+Console.WriteLine(app.Id);
+Console.WriteLine(app.ReleasesUrl);
+var androidApps = Registry.Filter(kind: ComponentKind.Application, platform: ComponentPlatform.Android);
+if (ComponentId.TryParse("com.laveyana.lavpulse", out var id))
+    Console.WriteLine(Registry.Find(id)?.Name);
+```
+
+IDs are lowercase ASCII strings, at most 128 characters; JSON uses a string. Catalog extensions use a separate immutable ComponentCatalog and cannot replace official entries. See [API](docs/API/Registry.md).
+
+## Status and limitations
+
+Release candidate source, not a published release. Metadata describes declared targets, not installed software, live capabilities or authenticated processes. Planned entries and package IDs do not imply availability. Missing metadata stays null. No automatic downloads. See [integration handoff](docs/integration/HANDOFF.md).
 
 ## Build and checks
 
-Requires the .NET 10 SDK. Checks are a dependency-free console project; a nonzero exit code indicates failure. GitHub Actions builds on Windows and Linux, runs checks and retains NuGet packages as artifacts. Publishing to NuGet.org is not enabled.
+.NET 10 SDK required. CI runs the dependency-free console checks and packs on Windows and Linux.
 
 ```sh
 dotnet restore Laveyana.Registry.slnx
@@ -21,30 +34,4 @@ dotnet run --project tests/Laveyana.Registry.Checks -c Release --no-build
 dotnet pack src/Laveyana.Registry -c Release --no-build -o artifacts/packages
 ```
 
-## API example
-
-```csharp
-using Laveyana.Registry;
-
-var app = Registry.Applications.LavPulse;
-Console.WriteLine(app.Id);
-Console.WriteLine(app.ReleasesUrl);
-```
-
-## Structure
-
-```text
-src/Laveyana.Registry/
-tests/Laveyana.Registry.Checks/
-.github/workflows/verify.yml
-Directory.Build.props
-Laveyana.Registry.slnx
-```
-
-## Next steps
-
-Verify platform-specific metadata, add extensible third-party catalog sources and localization. Keep installed versions, presence, trusted keys and live permissions outside the static catalog.
-
-## License
-
-[MIT](LICENSE). This license applies to this library, not the end-user applications.
+[MIT](LICENSE) applies to this library, not the catalogued applications.
