@@ -2,6 +2,23 @@ using System.Collections.Immutable;
 using System.Text.Json;
 using Laveyana.Registry;
 
+// CI runs each cold-start mode in an independent process.
+switch (args.Length == 0 ? "applications" : args[0])
+{
+    case "applications": Check(Registry.Applications.LavPulse is not null, "Applications first"); break;
+    case "services": Check(Registry.Services.LavHubAgent is not null, "Services first"); break;
+    case "libraries": Check(Registry.Libraries.Security is not null, "Libraries first"); break;
+    case "catalog": Check(Registry.All.Count == 10, "Catalog first"); break;
+    case "concurrent":
+        Parallel.Invoke(
+            () => Check(Registry.Applications.LavHub is not null, "Concurrent applications"),
+            () => Check(Registry.Services.LavHubAgent is not null, "Concurrent services"),
+            () => Check(Registry.Libraries.Security is not null, "Concurrent libraries"),
+            () => Check(Registry.All.Count == 10, "Concurrent catalog"));
+        break;
+    default: throw new ArgumentException("Unknown cold-start mode.");
+}
+
 var first = Registry.Applications.LavPulse;
 var entries = Registry.All;
 Check(first is not null && entries.All(entry => entry is not null), "Nested-first initialization");
@@ -12,6 +29,8 @@ Check(Registry.TryFind(first.Id, out var found) && found == first, "TryFind");
 Check(Registry.Find(default) is null && Registry.Find(new("unknown.component")) is null, "Unknown lookup");
 Check(first.ReleasesUrl?.AbsoluteUri == "https://github.com/ivmu5/LavPulse/releases", "Release URL");
 Check(first.ReadmeUrl?.AbsoluteUri == "https://github.com/ivmu5/LavPulse/blob/master/README.md", "README URL");
+Check(first.RepositorySlug == "ivmu5/LavPulse", "Repository slug");
+Check(ReferenceEquals(Registry.Filter(), entries), "Unfiltered snapshot reuse");
 Check(first.IconUrl?.Host == "raw.githubusercontent.com", "Raw icon");
 Check(Registry.Applications.LavHub.IconUrl is null, "Unknown icon");
 Check(Registry.Services.LavHubAgent.Status == ComponentStatus.Planned, "Agent marked planned");
@@ -55,6 +74,33 @@ Check((external with { RepositoryUrl = new Uri("relative", UriKind.Relative) }).
 Check((external with { RepositoryUrl = new Uri("https://github.com.evil.example/a/b") }).ReleasesUrl is null, "Wrong host");
 Check((external with { RepositoryUrl = new Uri("https://github.com/a/b?x=1") }).ReleasesUrl is null, "Query URL");
 Check((external with { RepositoryUrl = new Uri("https://github.com/a/b"), DefaultBranch = "../bad" }).ReadmeUrl is null, "Unsafe branch");
+foreach (var url in new[] {
+    "https://github.com/a/b/.", "https://github.com/a/b/c/..", "https://github.com/a//b",
+    "https://github.com//a/b", "https://github.com/a/b//", "https://github.com/a/%62",
+    "https://github.com/a/b?", "https://github.com/a/b#", "https://user@github.com/a/b",
+    "https://github.com:444/a/b", "http://github.com/a/b" })
+{
+    var descriptor = external with { RepositoryUrl = new Uri(url), DefaultBranch = "master" };
+    Check(descriptor.RepositorySlug is null && descriptor.ReleasesUrl is null && descriptor.ReadmeUrl is null, "Reject ambiguous repo: " + url);
+}
+var canonicalRepo = external with { RepositoryUrl = new Uri("https://github.com/a/b/"), DefaultBranch = "master" };
+Check(canonicalRepo.RepositorySlug == "a/b" && canonicalRepo.ReleasesUrl?.AbsoluteUri == "https://github.com/a/b/releases", "Canonical trailing slash");
+var legacy = external with { WindowsExecutable = "Example.exe" };
+var legacyCatalog = new ComponentCatalog(new[] { legacy });
+Check(legacy.GetPlatform(ComponentPlatform.Windows)?.Executable == "Example.exe", "Legacy platform metadata");
+Check(legacyCatalog.Filter(platform: ComponentPlatform.Windows).Contains(legacy), "Legacy platform filter");
+var mixed = legacy with { Platforms = ImmutableArray.Create(new PlatformMetadata(ComponentPlatform.Windows, Architecture: "x64")) };
+Check(mixed.GetPlatform(ComponentPlatform.Windows) is { Executable: "Example.exe", Architecture: "x64" }, "Merge legacy executable with declared platform");
+Throws<ArgumentException>(() => _ = new ComponentCatalog(new[] { mixed with { WindowsExecutable = "Other.exe", Platforms = ImmutableArray.Create(new PlatformMetadata(ComponentPlatform.Windows, "Example.exe")) } }));
+Throws<ArgumentException>(() => _ = new ComponentCatalog(new[] { external with { Kind = ComponentKind.Library, ProposedEndpointName = "example" } }));
+Throws<ArgumentException>(() => _ = new ComponentCatalog(new[] { external with { WindowsExecutable = " " } }));
+Check(external.GetPlatform(ComponentPlatform.Unknown) is null && external.GetPlatform((ComponentPlatform)999) is null, "Unknown platform");
+var source = new List<ComponentDescriptor> { external };
+var snapshot = new ComponentCatalog(source);
+source.Clear();
+Check(snapshot.Find(external.Id) == external, "Source collection mutation does not affect snapshot");
+var renamed = first with { Name = "Renamed" };
+Check(renamed.Id == first.Id, "Display name independent of identity");
 Parallel.For(0, 1000, _ => Check(Registry.Find(first.Id) == first && catalog.Find(external.Id) == external, "Concurrent lookup"));
 Console.WriteLine("Registry checks passed.");
 

@@ -1,3 +1,5 @@
+using System.Diagnostics.CodeAnalysis;
+
 namespace Laveyana.Registry;
 
 /// <summary>Known ecosystem entries; not a runtime discovery or trust database.</summary>
@@ -54,7 +56,7 @@ public static class Registry
 
     public static IReadOnlyList<ComponentDescriptor> All => Catalog.Instance.All;
     public static ComponentDescriptor? Find(ComponentId id) => Catalog.Instance.Find(id);
-    public static bool TryFind(ComponentId id, out ComponentDescriptor? descriptor) => Catalog.Instance.TryFind(id, out descriptor);
+    public static bool TryFind(ComponentId id, [NotNullWhen(true)] out ComponentDescriptor? descriptor) => Catalog.Instance.TryFind(id, out descriptor);
     public static IReadOnlyList<ComponentDescriptor> Filter(ComponentKind? kind = null, ComponentCategory? category = null,
         ComponentPlatform? platform = null, ComponentStatus? status = null) =>
         Catalog.Instance.Filter(kind, category, platform, status);

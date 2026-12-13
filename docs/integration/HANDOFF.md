@@ -23,3 +23,7 @@ Canonical logical ID string, maximum 128, exact ordinal comparison, default inva
 ## Verification
 
 Expanded dependency-free checks cover invalid/default IDs, equality, string and dictionary JSON round trips, unique IDs, nested-first access, immutable snapshots, lookup/filter, planned status, safe links, duplicate/override rejection and concurrent reads. Existing CI builds, runs checks and packs on Windows/Linux. Local SDK absent and container has no GitHub DNS access; build, runtime checks and pack NOT RUN locally. CI results must be inspected before merge. Cross-library integration and process-level tests belong to integration barrier; not run here. No NuGet publish or master merge.
+
+## R06 follow-up audit (same candidate version)
+
+Previous PR head d6c3741906efda638b99ca1df01bdb53ad666671: push and PR workflows 49101577122 and 49101580297 succeeded on Windows/Linux (restore, build, console checks, pack, artifacts). R06 adds canonical GitHub repository slug/path validation, legacy Windows metadata fallback, explicit library endpoint rejection, nullable lookup annotations, no-filter snapshot reuse and five isolated cold-start modes in CI. The LavHub migration now preserves its explicit two-product installer allowlist and current AppSpec signature; do not auto-install every catalogued application. No changes to canonical ID grammar, official component IDs, candidate version, other repositories or publication. R06 CI is required independently; no local SDK run. Resolve its exact commit from PR #1 head.

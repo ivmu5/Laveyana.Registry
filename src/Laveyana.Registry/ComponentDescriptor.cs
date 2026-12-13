@@ -30,6 +30,21 @@ public sealed record ComponentDescriptor(
     /// <summary>Logical naming hint only; not a bound endpoint or authentication claim.</summary>
     public string? ProposedEndpointName { get; init; }
 
+    /// <summary>Canonical owner/repository for supported HTTPS GitHub repositories; otherwise null.</summary>
+    public string? RepositorySlug => RepositoryLinks.TryGetPath(RepositoryUrl, out var path) ? path : null;
+
+    /// <summary>Returns declared metadata, including the legacy Windows executable when applicable.</summary>
+    public PlatformMetadata? GetPlatform(ComponentPlatform platform)
+    {
+        if (platform == ComponentPlatform.Unknown || !Enum.IsDefined(platform)) return null;
+        var declared = Platforms.IsDefaultOrEmpty ? null : Platforms.FirstOrDefault(p => p?.Platform == platform);
+        if (platform != ComponentPlatform.Windows || string.IsNullOrWhiteSpace(WindowsExecutable))
+            return declared;
+        return declared is null
+            ? new PlatformMetadata(platform, WindowsExecutable)
+            : declared.Executable is null ? declared with { Executable = WindowsExecutable } : declared;
+    }
+
     public Uri? ReleasesUrl => RepositoryLinks.Create(RepositoryUrl, "releases");
     public Uri? ReadmeUrl => RepositoryLinks.CreateReadme(RepositoryUrl, DefaultBranch);
 }

@@ -20,11 +20,14 @@ public readonly record struct ComponentId
         this.value = value;
     }
 
+    // Only callers that already validated the canonical grammar may use this constructor.
+    private ComponentId(string value, bool validated) => this.value = value;
+
     public static bool TryParse(string? value, out ComponentId id)
     {
         if (value is not null && IsCanonical(value))
         {
-            id = new ComponentId(value);
+            id = new ComponentId(value, validated: true);
             return true;
         }
         id = default;

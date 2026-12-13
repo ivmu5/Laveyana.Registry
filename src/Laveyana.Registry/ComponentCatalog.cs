@@ -1,4 +1,5 @@
 using System.Collections.Frozen;
+using System.Diagnostics.CodeAnalysis;
 
 namespace Laveyana.Registry;
 
@@ -29,7 +30,7 @@ public sealed class ComponentCatalog
 
     public ComponentDescriptor? Find(ComponentId id) => id.IsValid && byId.TryGetValue(id, out var value) ? value : null;
 
-    public bool TryFind(ComponentId id, out ComponentDescriptor? descriptor)
+    public bool TryFind(ComponentId id, [NotNullWhen(true)] out ComponentDescriptor? descriptor)
     {
         descriptor = Find(id);
         return descriptor is not null;
@@ -37,10 +38,11 @@ public sealed class ComponentCatalog
 
     public IReadOnlyList<ComponentDescriptor> Filter(ComponentKind? kind = null, ComponentCategory? category = null,
         ComponentPlatform? platform = null, ComponentStatus? status = null) =>
+        kind is null && category is null && platform is null && status is null ? All :
         Array.AsReadOnly(All.Where(x =>
             (kind is null || x.Kind == kind) &&
             (category is null || x.Category == category) &&
-            (platform is null || x.Platforms.Any(p => p.Platform == platform)) &&
+            (platform is null || x.GetPlatform(platform.Value) is not null) &&
             (status is null || x.Status == status)).ToArray());
 
     private static void Validate(ComponentDescriptor descriptor)
@@ -52,11 +54,17 @@ public sealed class ComponentCatalog
             !Enum.IsDefined(descriptor.Category) || descriptor.Platforms.IsDefault)
             throw new ArgumentException("Invalid component descriptor.", nameof(descriptor));
 
+        if (descriptor.Kind == ComponentKind.Library && descriptor.ProposedEndpointName is not null)
+            throw new ArgumentException("Libraries cannot advertise standalone endpoint names.", nameof(descriptor));
+        if (descriptor.WindowsExecutable is not null && string.IsNullOrWhiteSpace(descriptor.WindowsExecutable))
+            throw new ArgumentException("Windows executable must be nonempty or null.", nameof(descriptor));
+
         var seen = new HashSet<ComponentPlatform>();
         foreach (var platform in descriptor.Platforms)
         {
             if (platform is null || !Enum.IsDefined(platform.Platform) || platform.Platform == ComponentPlatform.Unknown ||
-                !seen.Add(platform.Platform))
+                !seen.Add(platform.Platform) ||
+                (platform.Executable is not null && string.IsNullOrWhiteSpace(platform.Executable)))
                 throw new ArgumentException("Invalid or duplicate platform metadata.", nameof(descriptor));
         }
         var windows = descriptor.Platforms.FirstOrDefault(p => p.Platform == ComponentPlatform.Windows);
