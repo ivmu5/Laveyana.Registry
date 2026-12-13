@@ -1,0 +1,8 @@
+<Solution>
+    <Folder Name="/src/">
+        <Project Path="src/Laveyana.Registry/Laveyana.Registry.csproj" />
+    </Folder>
+    <Folder Name="/tests/">
+        <Project Path="tests/Laveyana.Registry.Checks/Laveyana.Registry.Checks.csproj" />
+    </Folder>
+</Solution>
