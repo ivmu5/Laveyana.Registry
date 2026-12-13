@@ -31,3 +31,7 @@ AppSpec[] catalog =
 ```
 
 For CatalogFilter and AppIcons, map the supported AppSpec.Repository values back to the selected descriptors via RepositorySlug and compare Category or read IconUrl. Keep favorites and install paths keyed by the existing repository slug until a separate migration can preserve persisted state. AppReadme's allowlist and asset verification remain in LavHub; Registry metadata does not grant installation trust. Never treat ProposedEndpointName as a real pipe or a credential.
+
+## Validation and consumer responsibilities
+
+A catalog accepts Windows executable names only as plain .exe filenames (case-insensitive extension), without paths, alternate streams, control characters, invalid Windows filename characters or reserved device names. Validation occurs at catalog construction, not on every freely created descriptor record. Consumers must still resolve executable paths inside their own trusted installation directory and validate downloaded packages; Registry never grants execution permission. RepositorySlug is a GitHub path string, not a trust decision. Third-party metadata can use other HTTPS repositories, but derived GitHub links then return null. Platform filtering is by declared targets only. Record equality is not a wire/schema equality guarantee; compare ComponentId for logical identity. Hash codes are process-local, not persisted identifiers.

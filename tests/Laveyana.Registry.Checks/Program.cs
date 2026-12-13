@@ -23,6 +23,13 @@ var first = Registry.Applications.LavPulse;
 var entries = Registry.All;
 Check(first is not null && entries.All(entry => entry is not null), "Nested-first initialization");
 Check(entries.Select(entry => entry.Id).Distinct().Count() == entries.Count, "Unique component IDs");
+string[] expectedOfficialIds =
+[
+    "com.laveyana.authorization", "com.laveyana.contracts", "com.laveyana.ipc",
+    "com.laveyana.lavhub", "com.laveyana.lavhub.agent", "com.laveyana.lavosc",
+    "com.laveyana.lavpulse", "com.laveyana.maui.ui", "com.laveyana.registry", "com.laveyana.security"
+];
+Check(expectedOfficialIds.All(id => Registry.Find(ComponentId.Parse(id)) is not null), "All original official IDs preserved");
 Check(entries.Select(x => x.Id.Value).SequenceEqual(entries.Select(x => x.Id.Value).Order(StringComparer.Ordinal)), "Stable ordering");
 Check(Registry.Find(first!.Id) == first, "Typed lookup");
 Check(Registry.TryFind(first.Id, out var found) && found == first, "TryFind");
@@ -101,6 +108,19 @@ source.Clear();
 Check(snapshot.Find(external.Id) == external, "Source collection mutation does not affect snapshot");
 var renamed = first with { Name = "Renamed" };
 Check(renamed.Id == first.Id, "Display name independent of identity");
+foreach (var executable in new[] { "../bad.exe", "..\\bad.exe", "C:\\bad.exe", "/bad.exe",
+    "a.exe:stream", "a?.exe", "a.exe ", "CON.exe", "NUL.any.exe", "COM1.exe", "LPT².exe", ".exe", "a.dll" })
+{
+    Throws<ArgumentException>(() => _ = new ComponentCatalog(new[] { external with { WindowsExecutable = executable } }));
+    Throws<ArgumentException>(() => _ = new ComponentCatalog(new[] { external with {
+        Platforms = ImmutableArray.Create(new PlatformMetadata(ComponentPlatform.Windows, executable)) } }));
+}
+foreach (var executable in new[] { "My App.EXE", "example.v2.exe", "Laveyana.LavPulse.exe" })
+{
+    var app = external with { WindowsExecutable = executable };
+    Check(new ComponentCatalog(new[] { app }).Find(app.Id)?.GetPlatform(ComponentPlatform.Windows)?.Executable == executable,
+        "Valid Windows executable name");
+}
 Parallel.For(0, 1000, _ => Check(Registry.Find(first.Id) == first && catalog.Find(external.Id) == external, "Concurrent lookup"));
 Console.WriteLine("Registry checks passed.");
 
