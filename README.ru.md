@@ -35,3 +35,5 @@ dotnet pack src/Laveyana.Registry -c Release --no-build -o artifacts/packages
 ```
 
 Лицензия библиотеки — [MIT](LICENSE). Лицензии приложений самостоятельны.
+
+Проверка упакованной библиотеки (PowerShell 7): `pwsh -File tests/PackageSmoke/Verify-Package.ps1 -PackageDirectory artifacts/packages`. Используется локальный пакет в изолированном проекте без ProjectReference.

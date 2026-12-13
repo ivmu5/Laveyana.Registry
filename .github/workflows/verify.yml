@@ -27,6 +27,9 @@ jobs:
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
       - run: dotnet pack src/Laveyana.Registry -c Release --no-build -o artifacts/packages
+      - name: Verify packed package from isolated consumer
+        shell: pwsh
+        run: ./tests/PackageSmoke/Verify-Package.ps1 -PackageDirectory artifacts/packages
       - uses: actions/upload-artifact@v4
         with:
           name: packages-${{ matrix.os }}

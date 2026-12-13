@@ -35,3 +35,5 @@ dotnet pack src/Laveyana.Registry -c Release --no-build -o artifacts/packages
 ```
 
 [MIT](LICENSE) applies to this library, not the catalogued applications.
+
+Package smoke check (PowerShell 7): `pwsh -File tests/PackageSmoke/Verify-Package.ps1 -PackageDirectory artifacts/packages`. Runs against the packed artifact using an isolated local feed, not a project reference.
