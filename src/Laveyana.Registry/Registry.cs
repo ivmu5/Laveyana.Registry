@@ -7,18 +7,18 @@ public static class Registry
     {
         public static ComponentDescriptor LavHub { get; } = App("lavhub", "LavHub", ComponentCategory.Management,
             "Laveyana.LavHub.exe", "LavHub Noncommercial Source License 1.0", null,
-            new(ComponentPlatform.Windows, "Laveyana.LavHub.exe", Architecture: "x64"));
+            new PlatformMetadata(ComponentPlatform.Windows, "Laveyana.LavHub.exe", Architecture: "x64"));
 
         public static ComponentDescriptor LavPulse { get; } = App("lavpulse", "LavPulse", ComponentCategory.Music,
             "Laveyana.LavPulse.exe", "LavPulse Noncommercial Source License 1.0", "samples/LavPulse/Resources/AppIcon/appicon_mark.png",
-            new(ComponentPlatform.Windows, "Laveyana.LavPulse.exe", Architecture: "x64"),
-            new(ComponentPlatform.Android, ApplicationId: "com.laveyana.lavpulse.mixer"),
-            new(ComponentPlatform.IOS, ApplicationId: "com.laveyana.lavpulse.mixer"),
-            new(ComponentPlatform.MacCatalyst, ApplicationId: "com.laveyana.lavpulse.mixer"));
+            new PlatformMetadata(ComponentPlatform.Windows, "Laveyana.LavPulse.exe", Architecture: "x64"),
+            new PlatformMetadata(ComponentPlatform.Android, ApplicationId: "com.laveyana.lavpulse.mixer"),
+            new PlatformMetadata(ComponentPlatform.IOS, ApplicationId: "com.laveyana.lavpulse.mixer"),
+            new PlatformMetadata(ComponentPlatform.MacCatalyst, ApplicationId: "com.laveyana.lavpulse.mixer"));
 
         public static ComponentDescriptor LavOSC { get; } = App("lavosc", "LavOSC", ComponentCategory.Control,
             "Laveyana.LavOSC.exe", "MIT", "src/LavOSC/Resources/AppIcon/lavosc.ico",
-            new(ComponentPlatform.Windows, "Laveyana.LavOSC.exe", Architecture: "x64"));
+            new PlatformMetadata(ComponentPlatform.Windows, "Laveyana.LavOSC.exe", Architecture: "x64"));
     }
 
     public static class Services
